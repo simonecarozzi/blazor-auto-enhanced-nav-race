@@ -1,0 +1,13 @@
+<p>Items: <span id="item-count">@Count</span></p>
+
+@code {
+    [Parameter]
+    public int Total { get; set; }
+
+    // Prerendered with the page, so its value travels in the page's persisted state.
+    // In the browser it is taken only when this component renders, after the grid's data arrives.
+    [PersistentState]
+    public int? Count { get; set; }
+
+    protected override void OnInitialized() => Count ??= Total;
+}

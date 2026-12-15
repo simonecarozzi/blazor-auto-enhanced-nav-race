@@ -1,0 +1,27 @@
+@page "/editor"
+@rendermode InteractiveAuto
+
+<PageTitle>Editor</PageTitle>
+
+<h1>New item</h1>
+
+<p>Rendered by: <strong id="renderer">@RendererInfo.Name</strong></p>
+
+<p>
+    <label>Name <input id="name" @bind="Name" @bind:event="oninput" /></label>
+</p>
+
+<p>You typed: <span id="echo">@Name</span></p>
+
+<button id="clicks" @onclick="() => clicks++">Clicked @clicks times</button>
+
+@code {
+    private int clicks;
+
+    // Gives the destination page persisted state, as an editor with prerendered data has.
+    // "server" in the browser means the state was restored, "client" that it never arrived.
+    [PersistentState]
+    public string? Name { get; set; }
+
+    protected override void OnInitialized() => Name ??= OperatingSystem.IsBrowser() ? "client" : "server";
+}

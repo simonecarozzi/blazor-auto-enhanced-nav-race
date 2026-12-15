@@ -1,0 +1,43 @@
+@page "/"
+@rendermode InteractiveAuto
+@inject NavigationManager Navigation
+
+<PageTitle>Items</PageTitle>
+
+<h1>Items</h1>
+
+<p>Rendered by: <strong id="renderer">@RendererInfo.Name</strong></p>
+
+<button id="new-item" @onclick="NewItem">New item</button>
+
+<QuickGrid ItemsProvider="itemsProvider">
+    <PropertyColumn Property="i => i.Name" />
+</QuickGrid>
+
+@if (total is not null)
+{
+    @* Shown under the grid once the data is there; it persists its value while prerendering *@
+    <ItemCount Total="total.Value" />
+}
+
+@code {
+    private int? total;
+    private GridItemsProvider<Item> itemsProvider = default!;
+
+    protected override void OnInitialized() => itemsProvider = LoadAsync;
+
+    private async ValueTask<GridItemsProviderResult<Item>> LoadAsync(GridItemsProviderRequest<Item> request)
+    {
+        // Stands in for an API call: five seconds in the browser, none while prerendering
+        await Task.Delay(OperatingSystem.IsBrowser() ? 5_000 : 0);
+
+        var items = Enumerable.Range(1, 10).Select(i => new Item($"Item {i}")).ToArray();
+        total = items.Length;
+        StateHasChanged();
+        return GridItemsProviderResult.From(items, items.Length);
+    }
+
+    private void NewItem() => Navigation.NavigateTo("/editor");
+
+    public sealed record Item(string Name);
+}
